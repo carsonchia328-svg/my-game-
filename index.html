@@ -3,317 +3,302 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>情绪小镇</title>
+<title>海龟汤推理游戏</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,"Microsoft YaHei",sans-serif;background:#b9edff;color:#fff}
-button{border:0;border-radius:18px;padding:13px 25px;font-size:17px;font-weight:bold;background:#ffcf68;color:#70451f;cursor:pointer;box-shadow:0 4px 0 #d99d42}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #d99d42}
-.screen{display:none;min-height:100vh;text-align:center;padding:25px 15px}
-.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
-h1{font-size:clamp(38px,9vw,68px);color:#fff;text-shadow:3px 4px 0 #64b99c;margin:10px}
-h2{color:#fff;text-shadow:2px 2px #65ad9a}
-.home{background:linear-gradient(#82d9ff 0 45%,#8bdc91 45% 100%);position:relative;overflow:hidden}
-.home:before{content:"☁️　　 ☁️　　　 ☁️";position:absolute;top:12%;font-size:35px;width:100%}
-.home-art{font-size:clamp(55px,15vw,110px);margin:20px}
-.home-sub{font-size:20px;color:#fff;text-shadow:1px 2px #39865e}
-.panel{background:#ffffff44;border:3px solid #ffffff88;border-radius:25px;padding:25px;width:min(92%,430px);backdrop-filter:blur(5px)}
-.choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:25px 0}
-.choice{background:#fff;color:#559b83;border:3px solid #b9f1d5;padding:18px 20px;border-radius:20px;min-width:90px;cursor:pointer;font-weight:bold}
-.choice.selected{background:#ffe59b;border-color:#ffb94d;color:#85511f}
-.islands{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:20px}
-.island{width:145px;height:165px;border-radius:25px;background:#70d69b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;font-weight:bold;box-shadow:0 6px #429e70;cursor:pointer}
-.island.locked{background:#a8b8c0;box-shadow:0 6px #758b94}
-.island span{font-size:55px;margin-bottom:10px}
-#game{display:none;position:fixed;inset:0;background:#9cddff;overflow:hidden}
-#scene{width:100%;height:100%;display:block}
-.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.hud div{background:#ffffffdd;color:#76512b;padding:10px 13px;border-radius:16px;font-weight:bold}
-.hud button{pointer-events:auto;padding:9px 13px;font-size:14px}
-.controls{position:absolute;bottom:22px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-.controls button,.joystick{pointer-events:auto;touch-action:none}
-.joystick{width:115px;height:115px;border-radius:50%;background:#ffffff77;border:3px solid #fff;position:relative;touch-action:none}
-.knob{width:45px;height:45px;border-radius:50%;background:#fff;position:absolute;left:32px;top:32px;box-shadow:0 3px 8px #777}
-.actions{display:flex;gap:10px;align-items:end}
-.actions button{padding:14px 12px;font-size:14px}
-#jump{background:#a9e5ff;color:#27627d}
-#capture{background:#ffb0bb;color:#863d50}
-#message{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#fff;color:#79512e;padding:10px 18px;border-radius:15px;display:none;white-space:nowrap;font-weight:bold}
-#petbook{position:absolute;top:75px;right:12px;background:#fff;color:#76512b;border-radius:15px;padding:12px;display:none;max-width:210px}
-.small{font-size:13px;color:#fff;margin-top:15px}
-@media(max-width:420px){.actions{gap:6px}.actions button{padding:12px 8px;font-size:12px}.joystick{width:100px;height:100px}.knob{left:27px;top:27px}}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", sans-serif;
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 0 20px;
+    background: #f5f5f7;
+    color: #222;
+  }
+  .game-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 12px;
+  }
+  .soup-face {
+    background: #f8f9fa;
+    border-left: 4px solid #3366cc;
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  #hintBox {
+    color: #3366cc;
+    font-size: 14px;
+    min-height: 22px;
+    margin-bottom: 12px;
+  }
+  #answerBox {
+    min-height: 40px;
+    padding: 10px;
+    background: #f0f7ff;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+  }
+  input:focus { border-color: #3366cc; }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #3366cc;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button:hover { opacity: 0.9; }
+  button.secondary { background: #6c757d; }
+  button.ghost { background: #e9ecef; color: #333; }
 </style>
 </head>
 <body>
-
-<section id="home" class="screen home active">
-  <h1>情绪小镇</h1>
-  <div class="home-art">🏡 🌳 🌲 🌷</div>
-  <div class="home-sub">欢迎来到充满快乐的世界！</div>
-  <button onclick="showScreen('gender')">开始游玩</button>
-</section>
-
-<section id="gender" class="screen home">
-  <div class="panel">
-    <h2>选择你的性别</h2>
-    <div class="choices">
-      <div class="choice" onclick="chooseGender(this,'男生')">👦 男生</div>
-      <div class="choice" onclick="chooseGender(this,'女生')">👧 女生</div>
-      <div class="choice" onclick="chooseGender(this,'保密')">🌟 保密</div>
-    </div>
-    <button onclick="confirmGender()">确定</button>
+<div class="game-card">
+  <div class="status-bar">
+    <span>关卡：<span id="stageName">第一关</span></span>
+    <span>难度：<span id="levelText">1</span> / 3</span>
   </div>
-</section>
 
-<section id="island" class="screen home">
-  <h2>请选择你想去的岛屿</h2>
-  <div class="islands">
-    <div class="island" onclick="enterGame()"><span>🌈</span>快乐岛</div>
-    <div class="island locked" onclick="notify('这个岛屿敬请期待！')"><span>🔒</span>敬请期待</div>
-  </div>
-</section>
+  <div class="soup-face" id="soupFace"></div>
+  <div id="hintBox"></div>
+  <div id="answerBox">请输入你的问题开始推理</div>
 
-<div id="game">
-  <canvas id="scene"></canvas>
-  <div class="hud">
-    <div>🪙 金币：<span id="coins">100</span></div>
-    <button onclick="buyCoins()">＋ 购买金币</button>
-    <button onclick="togglePets()">🐾 我的宠物</button>
-    <button onclick="backToIslands()">退出</button>
+  <div class="input-row">
+    <input id="playerInput" placeholder="输入你的问题，按回车发送" onkeydown="if(event.key==='Enter')sendQuestion()">
+    <button onclick="sendQuestion()">发送</button>
   </div>
-  <div id="message"></div>
-  <div id="petbook">🐾 宠物收藏<br><span id="petlist">暂时没有宠物</span></div>
-  <div class="controls">
-    <div class="joystick" id="joystick"><div class="knob" id="knob"></div></div>
-    <div class="actions">
-      <button id="capture">🔴 精灵球</button>
-      <button id="jump">⬆ 跳跃</button>
-    </div>
+
+  <div class="btn-group">
+    <button class="secondary" onclick="nextLevel()">提升难度</button>
+    <button class="secondary" onclick="switchStage()">切换关卡</button>
+    <button class="ghost" onclick="resetAsked()">重置提问记录</button>
   </div>
 </div>
 
 <script>
-let gender="";
-let coins=100;
-let pets=[];
-let selected=null;
-let joyX=0,joyY=0;
-let jumping=0;
-let player={x:0,z:0};
-let scene,camera,renderer,character;
-let animals=[];
-let THREE;
-let animationStarted=false;
+// ===================== 关卡配置 =====================
+const stages = [
+  // ---------- 第一关：热气球之旅 ----------
+  {
+    name: "第一关 · 热气球之旅",
+    soup: "男子从高空坠落身亡，身边散落着几个行李箱。请推理出事发原因。",
+    getHint: function(level) {
+      if (level === 1) return "💡 提示：可从「交通工具、同行人物、坠落原因」方向提问";
+      if (level === 2) return "💡 提示：想想空中的载具";
+      return "";
+    },
+    check: function(text, level) {
+      // 否定类（优先匹配）
+      if (hasAny(text, ["飞机", "客机", "直升机"]) && hasAny(text, ["掉", "坠落", "摔", "出事"])) {
+        return "不是，不是飞机。";
+      }
+      if (hasAny(text, ["谋杀", "他杀", "凶手", "被人推", "被害"])) {
+        return "不是，不存在他杀。";
+      }
 
-function showScreen(id){
- document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
- document.getElementById(id).classList.add("active");
-}
-function chooseGender(el,value){
- document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
- el.classList.add("selected");gender=value;
-}
-function confirmGender(){
- if(!gender){notify("请先选择一个选项！");return}
- showScreen("island");
-}
-function notify(msg){
- const box=document.getElementById("message");
- box.textContent=msg;box.style.display="block";
- clearTimeout(window.msgTimer);
- window.msgTimer=setTimeout(()=>box.style.display="none",2200);
-}
-function buyCoins(){
- coins+=100;
- document.getElementById("coins").textContent=coins;
- notify("获得100枚金币！（演示功能）");
-}
-function togglePets(){
- const p=document.getElementById("petbook");
- p.style.display=p.style.display==="block"?"none":"block";
-}
-function updatePets(){
- document.getElementById("petlist").innerHTML=
- pets.length?pets.map(p=>"• "+p).join("<br>"):"暂时没有宠物";
-}
-function enterGame(){
- document.getElementById("game").style.display="block";
- showScreen("home");
- if(!renderer)init3D();
-}
-function backToIslands(){
- document.getElementById("game").style.display="none";
- showScreen("island");
-}
-function makeMaterial(color){return new THREE.MeshStandardMaterial({color});}
-function addBox(parent,x,y,z,sx,sy,sz,color){
- const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),makeMaterial(color));
- m.position.set(x,y,z);parent.add(m);return m;
-}
-function addTree(x,z){
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.23,1.4,8),makeMaterial(0x8b5735));
- trunk.position.set(x,.7,z);scene.add(trunk);
- const top=new THREE.Mesh(new THREE.SphereGeometry(.9,12,10),makeMaterial(0x36aa69));
- top.position.set(x,1.8,z);scene.add(top);
-}
-function addPet(x,z,type,color){
- const group=new THREE.Group();
- const body=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),makeMaterial(color));
- body.scale.set(1.15,.8,.8);body.position.y=.55;group.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),makeMaterial(color));
- head.position.set(0,.95,.22);group.add(head);
- const eyeMat=makeMaterial(0x222222);
- [-.12,.12].forEach(a=>{
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat);
-  eye.position.set(a,1,.48);group.add(eye);
- });
- if(type==="小马"){
-  const mane=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),makeMaterial(0x633c25));
-  mane.position.set(0,1.17,.15);group.add(mane);
- }
- if(type==="小羊"){
-  for(let i=0;i<5;i++){
-   const wool=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),makeMaterial(0xffffff));
-   wool.position.set((i-2)*.16,.78,-.12);group.add(wool);
+      // 肯定类
+      if (hasAny(text, ["热气球", "热气船"])) {
+        return "是的，和热气球有关。";
+      }
+      if (hasAny(text, ["朋友", "同伴", "一起"]) && hasAny(text, ["有关", "一起", "同行", "有没有"])) {
+        return "是的，有朋友一起出行。";
+      }
+      if (hasAny(text, ["行李", "行李箱", "扔下来", "丢下去"])) {
+        return "是的，行李被扔下来了。";
+      }
+
+      // 模糊引导类（单个关键词不直接给答案）
+      if (hasAny(text, ["掉", "坠落", "摔下来", "掉下来"])) {
+        if (level <= 2) {
+          return "你想问的是什么东西/什么人掉下来？";
+        } else {
+          return "我没听懂，再问问吧。";
+        }
+      }
+
+      // 完全无关
+      return null;
+    }
+  },
+
+  // ---------- 第二关：窗外的哭声 ----------
+  {
+    name: "第二关 · 窗外的哭声",
+    soup: "凌晨三点，独居的阿珍被窗外一阵断断续续的婴儿哭声吵醒。她推开窗探头去看，外面漆黑一片什么也没有；关上窗没多久，哭声又响了起来。第二天清晨，清洁工在她家楼下巷子里发现了一具男尸。请推理真相。",
+    getHint: function(level) {
+      if (level === 1) return "💡 提示：可从「哭声来源、死者身份、案发原因」方向提问";
+      if (level === 2) return "💡 提示：哭声不一定是真的人发出的。";
+      return "";
+    },
+    check: function(text, level) {
+      // 否定类（优先匹配）
+      if (hasAny(text, ["鬼", "灵异", "女鬼", "鬼魂", "闹鬼"])) {
+        return "不是，不存在灵异事件。";
+      }
+      if (hasAny(text, ["真婴儿", "活人婴儿", "宝宝", "小孩"]) && !hasAny(text, ["铃声", "手机", "录音", "播放"])) {
+        return "不是，没有真正的婴儿。";
+      }
+      if (hasAny(text, ["猫", "狗", "动物", "野猫"]) && hasAny(text, ["叫", "哭声", "声音"])) {
+        return "不是，和动物无关。";
+      }
+      if (hasAny(text, ["小偷", "盗贼", "入室", "偷窃"])) {
+        return "不是，死者不是小偷。";
+      }
+      if (hasAny(text, ["阿珍", "女人", "她"]) && hasAny(text, ["推", "杀", "凶手", "害死", "扔下去"])) {
+        return "不是，和阿珍无关，她不认识死者。";
+      }
+      if (hasAny(text, ["自杀", "自己跳", "跳楼自杀"])) {
+        return "不是，不是自杀。";
+      }
+
+      // 肯定类
+      if (hasAny(text, ["手机", "铃声", "录音", "播放"]) && hasAny(text, ["婴儿", "哭声", "声音"])) {
+        return "是的，哭声是手机播放的婴儿铃声。";
+      }
+      if (hasAny(text, ["男尸", "男性", "男人", "死者"])) {
+        return "是的，死者是一名男性。";
+      }
+      if (hasAny(text, ["坠楼", "高楼", "高处", "楼上"]) && hasAny(text, ["掉", "坠落", "摔", "掉下来"])) {
+        return "是的，他从高处坠落。";
+      }
+      if (hasAny(text, ["晾衣杆", "阳台外面", "挂着", "挂在"]) && hasAny(text, ["人", "尸体", "他"])) {
+        return "是的，他挂在阳台外的晾衣杆上。";
+      }
+      if (hasAny(text, ["清洁工", "保洁", "环卫"]) && hasAny(text, ["发现", "看见", "找到"])) {
+        return "是的，是清洁工发现的。";
+      }
+      if (hasAny(text, ["开窗", "推开窗"]) && hasAny(text, ["昏过去", "晕倒", "没声音", "安静"])) {
+        return "是的，开窗时他刚好痛得昏过去了。";
+      }
+
+      // 模糊引导类
+      if (hasAny(text, ["婴儿", "哭声"])) {
+        if (level <= 2) {
+          return "你可以猜猜哭声是从哪里发出来的。";
+        } else {
+          return "我没听懂，再问问吧。";
+        }
+      }
+      if (hasAny(text, ["掉", "坠落", "摔"])) {
+        if (level <= 2) {
+          return "你想问的是什么人/什么东西掉下来？";
+        } else {
+          return "我没听懂，再问问吧。";
+        }
+      }
+
+      // 完全无关
+      return null;
+    }
   }
- }
- group.position.set(x,0,z);scene.add(group);
- animals.push({group,type,x,z});
+];
+
+// ===================== 全局状态 =====================
+let currentStageIndex = 0;
+let level = 1;
+const maxLevel = 3;
+let askedQuestions = new Set();
+
+// ===================== 工具函数 =====================
+function hasAny(text, keywords) {
+  return keywords.some(word => text.includes(word));
 }
-function init3D(){
- THREE=window.THREE;
- if(!THREE){loadThree();return}
- scene=new THREE.Scene();
- scene.background=new THREE.Color(0x9cddff);
- scene.fog=new THREE.Fog(0x9cddff,18,55);
- camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
- renderer=new THREE.WebGLRenderer({canvas:document.getElementById("scene"),antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));
- renderer.setSize(innerWidth,innerHeight);
- scene.add(new THREE.HemisphereLight(0xffffff,0x6a9a65,2));
- const sun=new THREE.DirectionalLight(0xffffff,2);
- sun.position.set(5,12,8);scene.add(sun);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),makeMaterial(0x72cf79));
- ground.rotation.x=-Math.PI/2;ground.position.y=-.05;scene.add(ground);
- // 小路
- const path=new THREE.Mesh(new THREE.PlaneGeometry(5,70),makeMaterial(0xe9d39c));
- path.rotation.x=-Math.PI/2;path.position.set(0,.01,-5);scene.add(path);
- // 家园
- addBox(scene,-5,1,-7,3.5,2.5,3,0xffd27a);
- const roof=new THREE.Mesh(new THREE.ConeGeometry(2.8,1.8,4),makeMaterial(0xd96b59));
- roof.position.set(-5,3.1,-7);roof.rotation.y=Math.PI/4;scene.add(roof);
- addBox(scene,-5,0.8,-5.47,.8,1.6,.1,0x8b583e);
- // 森林
- for(let i=0;i<30;i++){
-  let x=(Math.random()-.5)*34,z=-Math.random()*35;
-  if(Math.abs(x)<3) x+=5;
-  addTree(x,z);
- }
- // 玩家
- character=new THREE.Group();
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,4,8),makeMaterial(0x428ce8));
- body.position.y=.85;character.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,16),makeMaterial(0xffd0a0));
- head.position.y=1.55;character.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8),makeMaterial(0x49352b));
- hair.scale.y=.5;hair.position.y=1.8;character.add(hair);
- scene.add(character);
- character.position.set(0,0,3);
- player={x:0,z:3};
- addPet(3,-2,"小猫咪",0xf4a9b7);
- addPet(-3,-5,"小狗",0xc58b55);
- addPet(5,-9,"小马",0x9a6b45);
- addPet(-5,-12,"小羊",0xf1f1e8);
- camera.position.set(0,5,9);
- camera.lookAt(0,1,0);
- if(!animationStarted){animationStarted=true;animate()}
+
+// ===================== 核心逻辑 =====================
+function refreshUI() {
+  const stage = stages[currentStageIndex];
+  document.getElementById("stageName").innerText = stage.name;
+  document.getElementById("levelText").innerText = level;
+  document.getElementById("soupFace").innerText = stage.soup;
+  document.getElementById("hintBox").innerText = stage.getHint(level);
 }
-function loadThree(){
- const s=document.createElement("script");
- s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
- s.onload=()=>{THREE=window.THREE;init3D()};
- s.onerror=()=>notify("3D资源加载失败，请检查网络。");
- document.head.appendChild(s);
+
+function getAnswer(inputText) {
+  const text = inputText.trim();
+  if (!text) return "请输入问题再发送哦。";
+
+  // 防重复提问
+  const normalized = text.replace(/[，。？！\s]/g, "");
+  if (askedQuestions.has(normalized)) {
+    return "这个问题你已经问过啦，换个方向试试吧。";
+  }
+  askedQuestions.add(normalized);
+
+  const stage = stages[currentStageIndex];
+  const result = stage.check(text, level);
+
+  if (result !== null) {
+    return result;
+  }
+  return "我没听懂，再问问吧。";
 }
-function animate(){
- requestAnimationFrame(animate);
- if(!renderer)return;
- player.x+=joyX*.09;
- player.z+=joyY*.09;
- player.x=Math.max(-14,Math.min(14,player.x));
- player.z=Math.max(-22,Math.min(10,player.z));
- character.position.x=player.x;
- character.position.z=player.z;
- if(jumping>0){
-  character.position.y=Math.sin(jumping/18*Math.PI)*1.5;
-  jumping--;
- }else character.position.y=0;
- camera.position.x+=(player.x-camera.position.x)*.08;
- camera.position.z+=(player.z+8-camera.position.z)*.08;
- camera.lookAt(player.x,1,player.z-3);
- animals.forEach(a=>{
-  a.group.rotation.y+=.003;
- });
- renderer.render(scene,camera);
+
+function sendQuestion() {
+  const inputEl = document.getElementById("playerInput");
+  const text = inputEl.value;
+  const reply = getAnswer(text);
+  document.getElementById("answerBox").innerText = reply;
+  inputEl.value = "";
+  inputEl.focus();
 }
-document.getElementById("jump").addEventListener("click",()=>{
- if(jumping===0)jumping=18;
-});
-document.getElementById("capture").addEventListener("click",()=>{
- if(!scene)return;
- let nearest=null,dist=Infinity;
- animals.forEach(a=>{
-  let d=Math.hypot(a.x-player.x,a.z-player.z);
-  if(d<dist){dist=d;nearest=a}
- });
- if(!nearest||dist>3.5){notify("靠近宠物后才能使用精灵球哦！");return}
- if(pets.includes(nearest.type)){notify("你已经拥有这只宠物啦！");return}
- if(coins<10){notify("金币不足！");return}
- coins-=10;
- document.getElementById("coins").textContent=coins;
- pets.push(nearest.type);
- scene.remove(nearest.group);
- animals=animals.filter(a=>a!==nearest);
- updatePets();
- notify("捕捉成功！获得："+nearest.type+"！");
-});
-const joystick=document.getElementById("joystick");
-const knob=document.getElementById("knob");
-let activePointer=null;
-function moveJoy(e){
- const r=joystick.getBoundingClientRect();
- let dx=e.clientX-(r.left+r.width/2);
- let dy=e.clientY-(r.top+r.height/2);
- const max=36,len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max}
- knob.style.transform=`translate(${dx}px,${dy}px)`;
- joyX=dx/max;joyY=dy/max;
+
+function nextLevel() {
+  if (level < maxLevel) {
+    level++;
+    refreshUI();
+    document.getElementById("answerBox").innerText = `难度已提升至 ${level} 级，提示变少了哦。`;
+  } else {
+    document.getElementById("answerBox").innerText = "已经是最高难度啦！";
+  }
 }
-joystick.addEventListener("pointerdown",e=>{
- activePointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoy(e);
-});
-joystick.addEventListener("pointermove",e=>{
- if(e.pointerId===activePointer)moveJoy(e);
-});
-function stopJoy(){
- activePointer=null;joyX=0;joyY=0;knob.style.transform="translate(0,0)";
+
+function switchStage() {
+  currentStageIndex = (currentStageIndex + 1) % stages.length;
+  level = 1;
+  askedQuestions.clear();
+  document.getElementById("answerBox").innerText = "已切换关卡，难度重置为1级。";
+  refreshUI();
 }
-joystick.addEventListener("pointerup",stopJoy);
-joystick.addEventListener("pointercancel",stopJoy);
-window.addEventListener("resize",()=>{
- if(camera&&renderer){
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
- }
-});
-</script>
-<script>
-if(!window.THREE){
- const s=document.createElement("script");
- s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
- s.onload=()=>{window.THREE=THREE;};
- document.head.appendChild(s);
+
+function resetAsked() {
+  askedQuestions.clear();
+  document.getElementById("answerBox").innerText = "提问记录已清空，可以重新提问了。";
 }
+
+// 页面加载初始化
+refreshUI();
 </script>
 </body>
 </html>
+
