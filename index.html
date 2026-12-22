@@ -11,18 +11,167 @@
     background: #0f1419;
     color: #e6e6e6;
     min-height: 100vh;
-    padding-bottom: 120px;
   }
-  .container {
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ========== 封面页 ========== */
+  #coverPage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at center, #1a2332 0%, #0f1419 70%);
+  }
+  .cover-title {
+    font-size: 42px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 8px;
+    margin-bottom: 12px;
+    text-shadow: 0 0 20px rgba(102, 153, 255, 0.3);
+  }
+  .cover-subtitle {
+    color: #8c8c8c;
+    font-size: 15px;
+    letter-spacing: 2px;
+    margin-bottom: 60px;
+  }
+  .cover-bowl {
+    width: 120px;
+    height: 80px;
+    border-radius: 0 0 60px 60px;
+    background: #1f2937;
+    position: relative;
+    margin-bottom: 80px;
+  }
+  .cover-bowl::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    height: 20px;
+    border-radius: 50%;
+    background: #2a3441;
+  }
+  .steam {
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: steam 3s ease-in-out infinite;
+  }
+  .steam:nth-child(2) { left: 30%; animation-delay: 0.5s; }
+  .steam:nth-child(3) { left: 70%; animation-delay: 1s; }
+  @keyframes steam {
+    0% { opacity: 0; transform: translate(-50%, 20px) scale(0.8); }
+    50% { opacity: 0.6; transform: translate(-50%, -10px) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -40px) scale(1); }
+  }
+  .enter-btn {
+    padding: 14px 48px;
+    font-size: 16px;
+    background: transparent;
+    border: 1px solid #6699ff;
+    color: #6699ff;
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 4px;
+    transition: all 0.3s;
+  }
+  .enter-btn:hover {
+    background: rgba(102, 153, 255, 0.1);
+    box-shadow: 0 0 20px rgba(102, 153, 255, 0.2);
+  }
+
+  /* ========== 选关页 ========== */
+  #stagePage {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+  .stage-title {
+    font-size: 22px;
+    color: #fff;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .stage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .stage-card {
+    background: #1f2937;
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 1px solid transparent;
+  }
+  .stage-card:hover {
+    border-color: #1677ff;
+    transform: translateY(-2px);
+  }
+  .stage-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .stage-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .stage-card-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .stage-difficulty {
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 10px;
+    background: rgba(0, 210, 106, 0.15);
+    color: #00d26a;
+  }
+  .stage-difficulty.medium {
+    background: rgba(255, 193, 7, 0.15);
+    color: #ffc107;
+  }
+  .stage-card-desc {
+    color: #8c8c8c;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ========== 推理页 ========== */
+  .game-container {
     max-width: 680px;
     margin: 0 auto;
-    padding: 20px 16px;
+    padding: 20px 16px 120px;
   }
-  .header {
+  .game-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
+  }
+  .game-header-left { display: flex; gap: 10px; align-items: center; }
+  .back-btn {
+    background: transparent;
+    border: 1px solid #2a3441;
+    color: #bfbfbf;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
   }
   .tag {
     background: rgba(51, 102, 204, 0.2);
@@ -40,7 +189,6 @@
     cursor: pointer;
     font-size: 14px;
   }
-  .give-up:hover { background: rgba(255, 77, 79, 0.1); }
   .soup-title {
     font-size: 24px;
     font-weight: 600;
@@ -153,41 +301,83 @@
     cursor: pointer;
     font-size: 16px;
   }
-  #sendBtn:hover { opacity: 0.9; }
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <span class="tag" id="difficultyTag">汤面 · 中等</span>
-    <button class="give-up" onclick="showAnswer()">放弃揭晓</button>
+
+<!-- 封面页 -->
+<div id="coverPage" class="page active">
+  <div class="cover-title">海龟汤</div>
+  <div class="cover-subtitle">悬疑推理 · 细思极恐</div>
+  <div class="cover-bowl">
+    <div class="steam"></div>
+    <div class="steam"></div>
+    <div class="steam"></div>
   </div>
+  <button class="enter-btn" onclick="goToStageSelect()">进入汤局</button>
+</div>
 
-  <h1 class="soup-title" id="soupTitle">窗外的哭声</h1>
-  <div class="soup-content" id="soupContent"></div>
-
-  <div class="progress-bar">
-    <div class="progress-label">
-      <span>提问进度</span>
-      <span id="progressText">0 / 15</span>
+<!-- 选关页 -->
+<div id="stagePage" class="page">
+  <h2 class="stage-title">选择汤面</h2>
+  <div class="stage-list">
+    <div class="stage-card" onclick="startGame(0)">
+      <div class="stage-card-header">
+        <span class="stage-card-name">第一关 · 热气球之旅</span>
+        <span class="stage-difficulty">入门</span>
+      </div>
+      <div class="stage-card-desc">男子从高空坠落身亡，身边散落着几个行李箱。</div>
     </div>
-    <div class="progress-dots" id="progressDots"></div>
-  </div>
-
-  <div class="chat-area" id="chatArea">
-    <div class="msg host">请开始你的封闭式提问，推理出完整的真相吧。</div>
-  </div>
-
-  <div class="quick-ask" id="quickAsk">
-    <button class="quick-btn" onclick="quickAsk('真的有婴儿吗？')">真的有婴儿吗？</button>
-    <button class="quick-btn" onclick="quickAsk('哭声是手机铃声吗？')">哭声是手机铃声吗？</button>
-    <button class="quick-btn" onclick="quickAsk('死者和阿珍认识吗？')">死者和阿珍认识吗？</button>
+    <div class="stage-card" onclick="startGame(1)">
+      <div class="stage-card-header">
+        <span class="stage-card-name">第二关 · 窗外的哭声</span>
+        <span class="stage-difficulty medium">中等</span>
+      </div>
+      <div class="stage-card-desc">凌晨三点，独居的阿珍被窗外断断续续的婴儿哭声吵醒。</div>
+    </div>
+    <div class="stage-card locked">
+      <div class="stage-card-header">
+        <span class="stage-card-name">第三关 · 敬请期待</span>
+        <span class="stage-difficulty">锁定</span>
+      </div>
+      <div class="stage-card-desc">更多悬疑汤面正在制作中...</div>
+    </div>
   </div>
 </div>
 
-<div class="input-area">
-  <input id="playerInput" placeholder="输入你的封闭式提问...（Enter发送）" onkeydown="if(event.key==='Enter')sendMsg()">
-  <button id="sendBtn" onclick="sendMsg()">➤</button>
+<!-- 推理页 -->
+<div id="gamePage" class="page">
+  <div class="game-container">
+    <div class="game-header">
+      <div class="game-header-left">
+        <button class="back-btn" onclick="backToStage()">← 返回</button>
+        <span class="tag" id="difficultyTag">汤面 · 入门</span>
+      </div>
+      <button class="give-up" onclick="showAnswer()">放弃揭晓</button>
+    </div>
+
+    <h1 class="soup-title" id="soupTitle">热气球之旅</h1>
+    <div class="soup-content" id="soupContent"></div>
+
+    <div class="progress-bar">
+      <div class="progress-label">
+        <span>提问进度</span>
+        <span id="progressText">0 / 12</span>
+      </div>
+      <div class="progress-dots" id="progressDots"></div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="msg host">请开始你的封闭式提问，推理出完整的真相吧。</div>
+    </div>
+
+    <div class="quick-ask" id="quickAsk"></div>
+  </div>
+
+  <div class="input-area">
+    <input id="playerInput" placeholder="输入你的封闭式提问...（Enter发送）" onkeydown="if(event.key==='Enter')sendMsg()">
+    <button id="sendBtn" onclick="sendMsg()">➤</button>
+  </div>
 </div>
 
 <script>
@@ -200,6 +390,7 @@ const stages = [
     soup: "男子从高空坠落身亡，身边散落着几个行李箱。请推理出事发原因。",
     totalProgress: 12,
     answer: "男子和朋友一起乘坐热气球旅行，途经沙漠时热气球动力不足开始下坠。两人先扔掉行李箱减重，仍在持续下落，最后抽签决定谁跳下去，男子抽中了短签，主动跳下牺牲自己保全朋友。",
+    quickQuestions: ["和飞机有关吗？", "是热气球吗？", "有朋友一起吗？"],
     check: function(text) {
       // 1. 否定类（优先）
       if (hasAny(text, ["飞机", "客机", "直升机"]) && hasAny(text, ["掉", "坠落", "摔", "出事", "下来"])) {
@@ -241,6 +432,7 @@ const stages = [
     soup: "凌晨三点，独居的阿珍被窗外一阵断断续续的婴儿哭声吵醒。她推开窗探头去看，外面漆黑一片什么也没有；关上窗没多久，哭声又响了起来。第二天清晨，清洁工在她家楼下巷子里发现了一具男尸。请推理真相。",
     totalProgress: 15,
     answer: "死者从隔壁高楼意外坠落，中途被晾衣杆勾住衣物，挂在了阿珍家阳台正下方。他身受重伤意识模糊，随身的手机循环播放着婴儿主题铃声，混合着微弱呻吟，听上去像婴儿哭声。阿珍开窗时他刚好痛得昏死过去，因此窗外空无一人；关窗后铃声再次响起。次日清晨，尸体脱落掉在巷子里，被清洁工发现。死者与阿珍素不相识，并非自杀，也没有灵异事件。",
+    quickQuestions: ["真的有婴儿吗？", "哭声是手机铃声吗？", "死者和阿珍认识吗？"],
     check: function(text) {
       // 1. 身份归属（最高优先级，避免串味）
       if (hasAny(text, ["阿珍", "她"]) && hasAny(text, ["死者", "尸体", "死的是", "遇害的是", "死掉的"])) {
@@ -315,16 +507,36 @@ const stages = [
 ];
 
 // ===================== 全局状态 =====================
-let currentStage = 1; // 默认第二关，和截图一致；可切换
+let currentStage = 0;
 let progress = 0;
 let askedSet = new Set();
+
+// ===================== 页面切换 =====================
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function goToStageSelect() {
+  showPage("stagePage");
+}
+
+function backToStage() {
+  showPage("stagePage");
+}
+
+function startGame(index) {
+  currentStage = index;
+  initGame();
+  showPage("gamePage");
+}
 
 // ===================== 工具函数 =====================
 function hasAny(text, keywords) {
   return keywords.some(word => text.includes(word));
 }
 
-// ===================== 初始化 =====================
+// ===================== 游戏初始化 =====================
 function initGame() {
   const stage = stages[currentStage];
   document.getElementById("soupTitle").innerText = stage.name;
@@ -341,8 +553,20 @@ function initGame() {
     dotsBox.appendChild(dot);
   }
 
+  // 渲染快捷提问
+  const quickBox = document.getElementById("quickAsk");
+  quickBox.innerHTML = "";
+  stage.quickQuestions.forEach(q => {
+    const btn = document.createElement("button");
+    btn.className = "quick-btn";
+    btn.innerText = q;
+    btn.onclick = () => quickAsk(q);
+    quickBox.appendChild(btn);
+  });
+
   progress = 0;
   askedSet.clear();
+  document.getElementById("chatArea").innerHTML = '<div class="msg host">请开始你的封闭式提问，推理出完整的真相吧。</div>';
 }
 
 // ===================== 聊天与判定 =====================
@@ -411,9 +635,6 @@ function showAnswer() {
     addMsg(stage.answer);
   }
 }
-
-// 页面加载初始化
-initGame();
 </script>
 </body>
 </html>
