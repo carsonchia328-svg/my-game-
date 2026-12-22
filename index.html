@@ -46,7 +46,7 @@
     position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .05;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .screen { position: relative; z-index: 1; animation: fadeInUp .4s ease both; }
+  .screen { position: relative; z-index: 1; }
 
   /* ===== 通用按钮 ===== */
   .pill-btn {
@@ -60,7 +60,7 @@
    * 第一页：封面
    * ========================================================= */
   .intro-screen { min-height: calc(100vh - 48px); display: flex; align-items: center; justify-content: center; }
-  .intro-card { width: 100%; max-width: 480px; text-align: center; position: relative; padding: 40px 32px; animation: fadeInUp .6s ease both; }
+  .intro-card { width: 100%; max-width: 480px; text-align: center; position: relative; padding: 40px 32px; animation: fadeInUp .6s ease forwards; }
 
   .bowl-wrap { width: 150px; margin: 0 auto 26px; position: relative; height: 90px; }
   .steam { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); display: flex; gap: 9px; }
@@ -135,7 +135,7 @@
    * 第二页：关卡选择
    * ========================================================= */
   .stage-screen { min-height: calc(100vh - 48px); max-width: 760px; margin: 0 auto; }
-  .screen-head { text-align: center; margin: 18px 0 28px; animation: fadeInUp .5s ease both; }
+  .screen-head { text-align: center; margin: 18px 0 28px; }
   .screen-head h2 { font-size: 26px; letter-spacing: 4px; margin-bottom: 8px; }
   .screen-head p { font-size: 13px; color: var(--txt-sub); }
 
@@ -145,7 +145,6 @@
     border: 1px solid rgba(125, 150, 165, .22); border-radius: 18px; padding: 22px;
     display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 26px rgba(0,0,0,.4);
-    animation: fadeInUp .5s ease both;
   }
   .stage-card.locked { border-color: rgba(120,130,140,.15); }
   .stage-card.locked::after {
@@ -203,7 +202,7 @@
       radial-gradient(circle at 20% 10%, rgba(56,139,253,.07), transparent 40%),
       radial-gradient(circle at 80% 80%, rgba(45,212,191,.06), transparent 40%);
   }
-  .msg { margin-bottom: 14px; display: flex; animation: fadeInUp .3s ease both; }
+  .msg { margin-bottom: 14px; display: flex; }
   .msg.player { justify-content: flex-end; }
   .bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
   .msg.host .bubble { background: #1c242e; border: 1px solid var(--line); border-top-left-radius: 4px; }
@@ -258,7 +257,7 @@
 
   /* ===== 弹窗 ===== */
   .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; z-index: 99; padding: 20px; }
-  .modal { width: 340px; max-width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 22px; animation: fadeInUp .3s ease both; }
+  .modal { width: 340px; max-width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 22px; }
   .modal h3 { margin-bottom: 12px; color: #fca5a5; }
   .modal p { font-size: 14px; line-height: 1.7; color: var(--txt-sub); margin-bottom: 16px; }
   .modal textarea { width: 100%; height: 80px; resize: none; background: #0d1117; border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--txt-main); font-size: 14px; outline: none; font-family: inherit; margin-bottom: 16px; }
@@ -439,7 +438,7 @@
 
   /*
    * 规则字段说明（严谨组合触发，避免单个词误判）：
-   *   all  : 必须同时出现的词（任一命中算满足，数组内为“且”）
+   *   all  : 必须同时出现的词（数组内为“且”）
    *   any  : 至少出现其中一个词（数组内为“或”）
    *   ans  : yes / no / vague / irrelevant
    *   text : 主持人回答
@@ -459,15 +458,13 @@
       ],
       quickChips: ["是和朋友一起出行的吗？", "是热气球吗？", "是飞机上掉下来的吗？"],
       rules: [
-        // 朋友 + 关系类问法 → 有
+        // 否定类优先（防止与肯定词串味）
+        { all: [], any: ['谋杀', '仇杀', '仇家', '故意', '凶手', '他杀', '被害', '别人杀'], ans: 'no', text: '不是，并非被人谋害。' },
+        { all: ['飞机'], any: [], ans: 'no', text: '不是，并不是飞机。' },
+        // 肯定类
         { all: ['朋友'], any: ['有关', '是否', '有没有', '认识', '一起', '同行', '出游', '出门'], ans: 'yes', text: '有，他正是和朋友一起出门游玩的。' },
-        // 热气球 → 是
         { all: ['热气球'], any: [], ans: 'yes', text: '是的，是热气球。' },
         { all: ['气球'], any: [], ans: 'yes', text: '是的，乘坐的是热气球。' },
-        // 飞机 → 不是
-        { all: ['飞机'], any: [], ans: 'no', text: '不是，并不是飞机。' },
-        // 谋害类 → 不是
-        { all: [], any: ['谋杀', '仇杀', '仇家', '故意', '凶手'], ans: 'no', text: '不是，并非被人谋害。' },
         // 模糊：只出现“掉 / 坠 / 摔”，未指明器械 → 反问
         { all: [], any: ['掉', '坠落', '坠', '摔下来', '摔'], ans: 'vague', text: '你想问的是热气球，还是飞机？' },
         // 其他 → 听不懂
@@ -487,20 +484,33 @@
       ],
       quickChips: ["真的有婴儿吗？", "哭声是手机铃声吗？", "死者和阿珍认识吗？"],
       rules: [
-        // —— 强否定（优先排除）——
-        { all: [], any: ['鬼', '灵异', '女鬼', '闹鬼', '索命', '超自然'], ans: 'no', text: '不是，没有灵异事件。' },
-        { all: ['阿珍'], any: ['杀', '推', '凶手', '害死', '害', '谋杀'], ans: 'no', text: '不是，阿珍和这件事无关。' },
+        // —— 第 0 层：身份归属（最高优先，先判定“死者是谁”，避免被男性死者规则串味）——
+        { all: ['阿珍'], any: ['死者', '尸体', '死的是', '死的人', '遇害的是', '死人', '男尸'], ans: 'no', text: '不是，死者不是阿珍，死者是一名男子。' },
+        { all: ['她'], any: ['死者', '尸体', '死的是', '死的人', '遇害的是', '死人'], ans: 'no', text: '不是，死者不是她，死者是一名男子。' },
+        { all: ['阿珍'], any: ['推', '杀', '凶手', '害死', '害', '谋杀', '扔下去', '推下去'], ans: 'no', text: '不是，阿珍与这件事无关。' },
+        { all: [], any: ['认识', '熟人', '相熟'], ans: 'no', text: '不是，死者和阿珍素不相识。' },
+
+        // —— 第 1 层：性别判定（先于“男性死者”肯定规则）——
+        { all: ['阿珍'], any: ['男', '男生', '男人', '男性'], ans: 'no', text: '不是，阿珍是女性。' },
+        { all: ['她'], any: ['男', '男生', '男人', '男性'], ans: 'no', text: '不是，她是女性。' },
+        { all: ['阿珍'], any: ['女', '女生', '女人', '女性'], ans: 'yes', text: '是的，阿珍是女性。' },
+        { all: ['她'], any: ['女', '女生', '女人', '女性'], ans: 'yes', text: '是的，她是女性。' },
+        { all: ['死者'], any: ['女', '女生', '女人', '女性'], ans: 'no', text: '不是，死者是一名男子。' },
+        { all: ['尸体'], any: ['女', '女生', '女人', '女性'], ans: 'no', text: '不是，死者是一名男子。' },
+        { all: ['死者'], any: ['男', '男生', '男人', '男性'], ans: 'yes', text: '是的，死者是一名男子。' },
+        { all: ['尸体'], any: ['男', '男生', '男人', '男性'], ans: 'yes', text: '是的，死者是一名男子。' },
+
+        // —— 第 2 层：强否定（排除项）——
+        { all: [], any: ['鬼', '灵异', '女鬼', '鬼魂', '闹鬼', '索命', '超自然', '幽灵'], ans: 'no', text: '不是，没有灵异事件。' },
         { all: ['婴儿'], any: ['真', '活', '真人', '孩子', '小孩', '存在'], ans: 'no', text: '不是，并没有真的婴儿。' },
         { all: [], any: ['猫', '狗', '动物', '鸟'], ans: 'no', text: '不是，和动物无关。' },
         { all: [], any: ['小偷', '盗贼', '抢劫', '贼'], ans: 'no', text: '不是，不是小偷。' },
         { all: [], any: ['自杀'], ans: 'no', text: '不是，不是自杀。' },
-        { all: ['认识'], any: ['阿珍', '她', '主角'], ans: 'no', text: '不是，死者和阿珍素不相识。' },
 
-        // —— 强肯定 ——
+        // —— 第 3 层：强肯定 ——
         { all: ['手机'], any: ['铃声', '哭声', '声音', '录音', '闹钟'], ans: 'yes', text: '是的，哭声来自手机的婴儿铃声。' },
         { all: ['婴儿'], any: ['铃声', '手机', '录音', '闹钟'], ans: 'yes', text: '是的，那是一段婴儿主题的手机铃声。' },
-        { all: [], any: ['尸体', '死人', '死者', '遇害', '男尸', '尸体'], ans: 'yes', text: '是的，有一名男性死者。' },
-        { all: [], any: ['男子', '男人', '男性'], ans: 'yes', text: '死者是一名男子。' },
+        { all: [], any: ['尸体', '死人', '死者', '遇害', '男尸'], ans: 'yes', text: '是的，有一名男性死者。' },
         { all: ['高楼'], any: ['掉', '落', '坠', '摔', '坠楼'], ans: 'yes', text: '是的，他是从高处坠落的。' },
         { all: [], any: ['坠楼', '坠落', '摔下来'], ans: 'yes', text: '是的，他是从高处坠落的。' },
         { all: ['晾衣杆'], any: ['挂', '外面', '楼下'], ans: 'yes', text: '是的，他挂在阳台外的晾衣杆上。' },
@@ -508,12 +518,12 @@
         { all: [], any: ['清洁工'], ans: 'yes', text: '是的，尸体是被清洁工发现的。' },
         { all: ['开窗'], any: ['昏', '没声音', '安静', '晕', '看不到'], ans: 'yes', text: '是的，开窗时他刚好昏过去了，所以窗外空无一人。' },
 
-        // —— 模糊引导（单个词，不直接给答案）——
+        // —— 第 4 层：模糊引导（单个词，不直接给答案）——
         { all: ['婴儿'], any: [], ans: 'vague', text: '你指的是真的婴儿，还是和婴儿有关的声音？' },
         { all: [], any: ['掉', '摔'], ans: 'vague', text: '你想问的是什么从高处掉下来？' },
         { all: [], any: ['哭声', '声音', '响'], ans: 'vague', text: '可以猜猜这声音是从哪里来的。' },
 
-        // —— 跨关卡串题 / 完全无关 ——
+        // —— 第 5 层：跨关卡串题 / 完全无关 ——
         { all: [], any: ['热气球', '飞机', '朋友'], ans: 'irrelevant', text: '我没听懂，再问问吧。' },
         { all: [], any: [], ans: 'irrelevant', text: '我没听懂，再问问吧。' }
       ]
@@ -590,6 +600,8 @@
     ['introScreen', 'stageScreen', 'gameScreen'].forEach(s => {
       document.getElementById(s).style.display = s === id ? SCREEN_DISPLAY[s] : 'none';
     });
+    /* 切回选关页时重绘卡片，确保卡片可见 */
+    if (id === 'stageScreen') renderStages();
     window.scrollTo(0, 0);
   }
   function goStages() { sfxClick(); showScreen('stageScreen'); }
@@ -795,7 +807,7 @@
   function judgeGuess(text) {
     const keys = currentStage.keyClues || [];
     const hit = keys.filter(k => text.includes(k));
-    return hit.length >= 2; // 命中至少两个核心线索词视为通关（演示规则）
+    return hit.length >= 2;
   }
 
   function submitGuess() {
