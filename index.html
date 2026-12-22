@@ -3,757 +3,317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>海龟汤 · 恐怖悬疑推理</title>
+<title>情绪小镇</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    --yes: #4ade80;
-    --no: #f87171;
-    --na: #9fb0bc;
-    --txt-main: #e6edf3;
-    --txt-sub: #a7b4bf;
-    --txt-dim: #8b98a3;
-    --line: #2c3540;
-    --panel: #121821;
-  }
-  body {
-    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-    background: #070b0f;
-    color: var(--txt-main);
-    min-height: 100vh;
-    padding: 24px;
-    overflow-x: hidden;
-  }
-
-  /* ===== 氛围层：雾气 / 暗角 / 噪点 ===== */
-  .fog {
-    position: fixed; inset: -10%; pointer-events: none; z-index: 0;
-    background:
-      radial-gradient(circle at 15% 20%, rgba(120, 30, 40, .13), transparent 45%),
-      radial-gradient(circle at 85% 75%, rgba(30, 80, 100, .12), transparent 45%),
-      radial-gradient(circle at 50% 100%, rgba(60, 20, 30, .16), transparent 50%);
-    animation: fogDrift 26s infinite ease-in-out alternate;
-  }
-  @keyframes fogDrift {
-    from { transform: translate3d(-2%, -1%, 0) scale(1); }
-    to   { transform: translate3d(2%, 2%, 0) scale(1.08); }
-  }
-  .vignette {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%);
-  }
-  .noise {
-    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .05;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .screen { position: relative; z-index: 1; animation: fadeInUp .4s ease both; }
-
-  /* ===== 通用按钮 ===== */
-  .pill-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(28,35,43,.8); border: 1px solid #3a4550; color: var(--txt-sub);
-    padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 13px;
-  }
-  .pill-btn:hover { background: #21262d; color: var(--txt-main); }
-
-  /* ===== 第一页：封面 ===== */
-  .intro-screen { min-height: calc(100vh - 48px); display: flex; align-items: center; justify-content: center; }
-  .intro-card { width: 100%; max-width: 480px; text-align: center; position: relative; padding: 40px 32px; animation: fadeInUp .6s ease both; }
-
-  .bowl-wrap { width: 150px; margin: 0 auto 26px; position: relative; height: 90px; }
-  .steam { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); display: flex; gap: 9px; }
-  .steam span {
-    width: 5px; height: 24px; border-radius: 50%;
-    background: linear-gradient(to top, rgba(210,130,130,0), rgba(210,130,130,.35));
-    filter: blur(1px);
-    animation: rise 2.6s infinite ease-in-out;
-  }
-  .steam span:nth-child(2) { height: 34px; animation-delay: .5s; }
-  .steam span:nth-child(3) { height: 28px; animation-delay: 1s; }
-  .steam span:nth-child(4) { height: 22px; animation-delay: 1.4s; }
-  @keyframes rise {
-    0% { opacity: 0; transform: translateY(8px) scaleY(.6); }
-    40% { opacity: 1; }
-    100% { opacity: 0; transform: translateY(-16px) scaleY(1.15); }
-  }
-  .bowl {
-    width: 132px; height: 60px; margin: 0 auto;
-    background: linear-gradient(180deg, #1f262e, #12171d);
-    border: 1px solid #333d47; border-radius: 8px 8px 70px 70px;
-    position: relative; box-shadow: 0 12px 30px rgba(0,0,0,.65), inset 0 -6px 14px rgba(0,0,0,.5);
-  }
-  .bowl::before {
-    content: ""; position: absolute; top: -7px; left: -8px; right: -8px; height: 14px;
-    background: #181f26; border: 1px solid #333d47; border-radius: 50%;
-  }
-  .bowl::after {
-    content: ""; position: absolute; top: -2px; left: 8px; right: 8px; height: 8px;
-    background: radial-gradient(ellipse at center, #4a1820, #200a0e); border-radius: 50%;
-    box-shadow: 0 0 14px rgba(160, 40, 50, .35);
-  }
-
-  .intro-tag {
-    display: inline-block; font-size: 12px; letter-spacing: 3px; color: #c2cdd6;
-    border: 1px solid #4a3338; padding: 5px 14px; border-radius: 12px; margin-bottom: 18px;
-  }
-  .intro-title {
-    font-size: 46px; font-weight: 900; letter-spacing: 10px; margin-bottom: 16px; color: #f3e9e9;
-    animation: titleBreathe 3.2s infinite ease-in-out;
-  }
-  @keyframes titleBreathe {
-    0%, 100% { text-shadow: 0 0 16px rgba(180,40,50,.45), 0 0 38px rgba(120,20,30,.3); opacity: .95; }
-    50%      { text-shadow: 0 0 26px rgba(180,40,50,.7),  0 0 56px rgba(120,20,30,.45); opacity: 1; }
-  }
-  .intro-desc { font-size: 14px; color: var(--txt-sub); line-height: 1.9; margin-bottom: 22px; }
-  .intro-desc em { color: #e09a9a; font-style: normal; }
-  .intro-hint { font-size: 12px; color: var(--txt-dim); margin-top: 14px; letter-spacing: 1px; }
-
-  .start-btn {
-    width: 100%; max-width: 280px; padding: 15px; border: none; border-radius: 14px;
-    background: linear-gradient(135deg, #7f1d2d, #54111e);
-    color: #fdecec; font-size: 16px; font-weight: bold; letter-spacing: 4px; cursor: pointer;
-    border: 1px solid #9a3545; animation: btnBreathe 2.6s infinite ease-in-out;
-  }
-  @keyframes btnBreathe {
-    0%, 100% { box-shadow: 0 8px 24px rgba(120,20,35,.3), 0 0 0 0 rgba(154,53,69,.35); }
-    50%      { box-shadow: 0 8px 28px rgba(120,20,35,.45), 0 0 0 7px rgba(154,53,69,0); }
-  }
-  .start-btn:hover { filter: brightness(1.15); }
-
-  .float-q { position: fixed; color: rgba(160,180,190,.13); font-weight: bold; animation: floatUp linear infinite; z-index: 0; pointer-events: none; }
-  @keyframes floatUp {
-    from { transform: translateY(20vh) rotate(0deg); opacity: 0; }
-    20% { opacity: 1; }
-    to { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
-  }
-
-  .audio-fab { position: fixed; top: 20px; right: 20px; z-index: 20; width: 40px; height: 40px; border-radius: 50%; }
-
-  /* ===== 第二页：关卡选择 ===== */
-  .stage-screen { min-height: calc(100vh - 48px); max-width: 760px; margin: 0 auto; }
-  .screen-head { text-align: center; margin: 18px 0 28px; animation: fadeInUp .5s ease both; }
-  .screen-head h2 { font-size: 26px; letter-spacing: 4px; margin-bottom: 8px; }
-  .screen-head p { font-size: 13px; color: var(--txt-sub); }
-
-  .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
-  .stage-card {
-    background: linear-gradient(160deg, #18212a, #0e141a);
-    border: 1px solid rgba(125, 150, 165, .22); border-radius: 18px; padding: 22px;
-    display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 26px rgba(0,0,0,.4);
-    animation: fadeInUp .5s ease both;
-  }
-  .stage-card.locked { border-color: rgba(120,130,140,.15); }
-  .stage-card.locked::after {
-    content: ""; position: absolute; inset: 0; background: rgba(8,11,14,.55); backdrop-filter: grayscale(.6);
-  }
-  .stage-no { font-size: 12px; letter-spacing: 2px; color: #7dd3fc; }
-  .stage-title { font-size: 18px; font-weight: bold; }
-  .stage-meta { font-size: 12px; color: var(--txt-sub); display: flex; align-items: center; gap: 6px; }
-  .diff { padding: 2px 9px; border-radius: 8px; font-size: 11px; letter-spacing: .5px; }
-  .diff-easy   { color: #4ade80; background: rgba(74,222,128,.12);  border: 1px solid #24473a; }
-  .diff-medium { color: #7dd3fc; background: rgba(125,211,252,.12); border: 1px solid #1e4b5f; }
-  .diff-hard   { color: #f87171; background: rgba(248,113,113,.12); border: 1px solid #7f2d2d; }
-  .stage-desc { font-size: 13px; color: var(--txt-sub); line-height: 1.7; flex: 1; }
-  .stage-btn { margin-top: 6px; padding: 11px; border-radius: 12px; border: none; cursor: pointer; font-size: 14px; font-weight: bold; letter-spacing: 2px; }
-  .stage-btn.unlock { background: #1f6feb; color: #fff; }
-  .stage-btn.unlock:hover { background: #388bfd; }
-  .stage-btn.lock { background: #21262d; color: var(--txt-dim); cursor: not-allowed; }
-  .lock-icon { position: absolute; top: 18px; right: 18px; font-size: 16px; z-index: 2; }
-  .stage-card > *:not(.lock-icon) { position: relative; z-index: 1; }
-
-  /* ===== 第三页：推理页 ===== */
-  .page-title { text-align: center; margin-bottom: 20px; font-size: 22px; letter-spacing: 2px; color: #c9d1d9; }
-  .layout { display: flex; gap: 24px; max-width: 1100px; margin: 0 auto; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
-
-  .phone {
-    width: 380px; height: 720px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px;
-    overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.5);
-  }
-  .soup-header { padding: 16px 20px; background: linear-gradient(135deg, #16222e, #0d141b); border-bottom: 1px solid var(--line); }
-  .soup-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-  .soup-tag { font-size: 12px; color: #7dd3fc; border: 1px solid #1e4b5f; padding: 2px 8px; border-radius: 10px; }
-  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .ghost-btn { font-size: 12px; color: var(--txt-sub); background: transparent; border: 1px solid #30363d; padding: 5px 10px; border-radius: 10px; cursor: pointer; }
-  .ghost-btn:hover { background: #21262d; }
-  .ghost-btn.hint { color: #e8c87a; border-color: #5a4a24; }
-  .ghost-btn.hint:hover { background: #2a2314; }
-  .ghost-btn.danger { color: #fca5a5; border-color: #7f2d2d; }
-  .ghost-btn.danger:hover { background: #2a1414; }
-  .soup-title { font-size: 17px; font-weight: bold; margin-bottom: 6px; }
-  .soup-desc { font-size: 13px; color: var(--txt-sub); line-height: 1.6; }
-
-  .progress-wrap { margin-top: 12px; }
-  .progress-text { font-size: 11px; color: var(--txt-sub); margin-bottom: 6px; display: flex; justify-content: space-between; }
-  .dots { display: flex; gap: 5px; flex-wrap: wrap; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #222b33; border: 1px solid #30363d; }
-  .dot.on { background: #2dd4bf; border-color: #2dd4bf; box-shadow: 0 0 6px rgba(45,212,191,.5); }
-  .dot.full { background: var(--no); border-color: var(--no); box-shadow: 0 0 6px rgba(248,113,113,.5); }
-
-  .chat-area {
-    flex: 1; padding: 16px; overflow-y: auto;
-    background-image:
-      radial-gradient(circle at 20% 10%, rgba(56,139,253,.07), transparent 40%),
-      radial-gradient(circle at 80% 80%, rgba(45,212,191,.06), transparent 40%);
-  }
-  .msg { margin-bottom: 14px; display: flex; animation: fadeInUp .3s ease both; }
-  .msg.player { justify-content: flex-end; }
-  .bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
-  .msg.host .bubble { background: #1c242e; border: 1px solid var(--line); border-top-left-radius: 4px; }
-  .msg.player .bubble { background: #1f6feb; color: #fff; border-top-right-radius: 4px; }
-  .msg.system { justify-content: center; }
-  .msg.system .bubble { background: transparent; color: var(--txt-sub); font-size: 12px; padding: 4px; }
-
-  .ans-tag { display: inline-block; font-weight: bold; margin-right: 6px; }
-  .ans-yes { color: var(--yes); text-shadow: 0 0 8px rgba(74,222,128,.4); }
-  .ans-no { color: var(--no); }
-  .ans-irrelevant { color: var(--na); }
-
-  .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
-  .typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--txt-dim); animation: blink 1.2s infinite both; }
-  .typing-dots span:nth-child(2) { animation-delay: .2s; }
-  .typing-dots span:nth-child(3) { animation-delay: .4s; }
-  @keyframes blink { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-
-  .input-wrap { padding: 12px 14px 16px; border-top: 1px solid var(--line); background: var(--panel); }
-  .quick-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; }
-  .quick-chip {
-    flex: 0 0 auto; font-size: 12px; color: #7dd3fc; background: #0c1f2c;
-    border: 1px solid #1e4b5f; padding: 6px 11px; border-radius: 14px; cursor: pointer; white-space: nowrap;
-  }
-  .quick-chip:hover { background: #123047; }
-  .input-row { display: flex; gap: 10px; align-items: flex-end; }
-  textarea {
-    flex: 1; resize: none; height: 46px; max-height: 90px; background: #0d1117;
-    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--txt-main);
-    font-size: 14px; outline: none; font-family: inherit;
-  }
-  textarea:focus { border-color: #1f6feb; }
-  .send-btn { width: 46px; height: 46px; border: none; border-radius: 12px; background: #1f6feb; color: #fff; font-size: 18px; cursor: pointer; flex: 0 0 auto; }
-  .send-btn:hover { background: #388bfd; }
-
-  .side { width: 320px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; max-height: 720px; }
-  .side h2 { font-size: 16px; margin-bottom: 4px; color: #7dd3fc; }
-  .side .side-sub { font-size: 12px; color: var(--txt-dim); margin-bottom: 14px; }
-  .clue-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .clue-empty { color: var(--txt-dim); font-size: 13px; text-align: center; padding: 40px 10px; line-height: 1.8; }
-  .clue-group { margin-bottom: 14px; }
-  .clue-group-title { font-size: 11px; letter-spacing: 1px; color: var(--txt-dim); margin-bottom: 8px; }
-  .clue-item {
-    background: #16241d; border: 1px solid #24473a; border-left: 3px solid var(--yes);
-    border-radius: 12px; padding: 11px 13px; font-size: 13px; line-height: 1.6;
-  }
-  .clue-item .clue-tag { font-size: 11px; color: var(--yes); display: block; margin-bottom: 4px; }
-  .clue-item.no { background: #231c1d; border-color: #472424; border-left-color: var(--no); }
-  .clue-item.no .clue-tag { color: var(--no); }
-
-  .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; z-index: 99; padding: 20px; }
-  .modal { width: 340px; max-width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 22px; animation: fadeInUp .3s ease both; }
-  .modal h3 { margin-bottom: 12px; color: #fca5a5; }
-  .modal p { font-size: 14px; line-height: 1.7; color: var(--txt-sub); margin-bottom: 16px; }
-  .modal textarea { width: 100%; height: 80px; resize: none; background: #0d1117; border: 1px solid var(--line); border-radius: 12px; padding: 12px; color: var(--txt-main); font-size: 14px; outline: none; font-family: inherit; margin-bottom: 16px; }
-  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-  .modal button { padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; }
-  .btn-cancel { background: #30363d; color: var(--txt-main); }
-  .btn-ok { background: #b91c1c; color: #fff; }
-  .btn-primary { background: #1f6feb; color: #fff; }
-
-  .curtain { position: fixed; inset: 0; background: #000; z-index: 98; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
-  .curtain.show { opacity: 1; pointer-events: auto; }
-
-  @keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-
-  @media (max-width: 860px) {
-    body { padding: 14px; }
-    .layout { flex-direction: column; align-items: center; }
-    .phone, .side { width: 100%; max-width: 380px; height: auto; }
-    .phone { height: 640px; }
-    .side { max-height: 320px; }
-  }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Microsoft YaHei",sans-serif;background:#b9edff;color:#fff}
+button{border:0;border-radius:18px;padding:13px 25px;font-size:17px;font-weight:bold;background:#ffcf68;color:#70451f;cursor:pointer;box-shadow:0 4px 0 #d99d42}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #d99d42}
+.screen{display:none;min-height:100vh;text-align:center;padding:25px 15px}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{font-size:clamp(38px,9vw,68px);color:#fff;text-shadow:3px 4px 0 #64b99c;margin:10px}
+h2{color:#fff;text-shadow:2px 2px #65ad9a}
+.home{background:linear-gradient(#82d9ff 0 45%,#8bdc91 45% 100%);position:relative;overflow:hidden}
+.home:before{content:"☁️　　 ☁️　　　 ☁️";position:absolute;top:12%;font-size:35px;width:100%}
+.home-art{font-size:clamp(55px,15vw,110px);margin:20px}
+.home-sub{font-size:20px;color:#fff;text-shadow:1px 2px #39865e}
+.panel{background:#ffffff44;border:3px solid #ffffff88;border-radius:25px;padding:25px;width:min(92%,430px);backdrop-filter:blur(5px)}
+.choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:25px 0}
+.choice{background:#fff;color:#559b83;border:3px solid #b9f1d5;padding:18px 20px;border-radius:20px;min-width:90px;cursor:pointer;font-weight:bold}
+.choice.selected{background:#ffe59b;border-color:#ffb94d;color:#85511f}
+.islands{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:20px}
+.island{width:145px;height:165px;border-radius:25px;background:#70d69b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;font-weight:bold;box-shadow:0 6px #429e70;cursor:pointer}
+.island.locked{background:#a8b8c0;box-shadow:0 6px #758b94}
+.island span{font-size:55px;margin-bottom:10px}
+#game{display:none;position:fixed;inset:0;background:#9cddff;overflow:hidden}
+#scene{width:100%;height:100%;display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud div{background:#ffffffdd;color:#76512b;padding:10px 13px;border-radius:16px;font-weight:bold}
+.hud button{pointer-events:auto;padding:9px 13px;font-size:14px}
+.controls{position:absolute;bottom:22px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.controls button,.joystick{pointer-events:auto;touch-action:none}
+.joystick{width:115px;height:115px;border-radius:50%;background:#ffffff77;border:3px solid #fff;position:relative;touch-action:none}
+.knob{width:45px;height:45px;border-radius:50%;background:#fff;position:absolute;left:32px;top:32px;box-shadow:0 3px 8px #777}
+.actions{display:flex;gap:10px;align-items:end}
+.actions button{padding:14px 12px;font-size:14px}
+#jump{background:#a9e5ff;color:#27627d}
+#capture{background:#ffb0bb;color:#863d50}
+#message{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#fff;color:#79512e;padding:10px 18px;border-radius:15px;display:none;white-space:nowrap;font-weight:bold}
+#petbook{position:absolute;top:75px;right:12px;background:#fff;color:#76512b;border-radius:15px;padding:12px;display:none;max-width:210px}
+.small{font-size:13px;color:#fff;margin-top:15px}
+@media(max-width:420px){.actions{gap:6px}.actions button{padding:12px 8px;font-size:12px}.joystick{width:100px;height:100px}.knob{left:27px;top:27px}}
 </style>
 </head>
 <body>
 
-<div class="fog"></div>
-<div class="vignette"></div>
-<div class="noise"></div>
-<div class="curtain" id="curtain"></div>
+<section id="home" class="screen home active">
+  <h1>情绪小镇</h1>
+  <div class="home-art">🏡 🌳 🌲 🌷</div>
+  <div class="home-sub">欢迎来到充满快乐的世界！</div>
+  <button onclick="showScreen('gender')">开始游玩</button>
+</section>
 
-<button class="pill-btn audio-fab" id="audioFab" onclick="toggleAmbient()" title="环境音开关">🔇</button>
-
-<span class="float-q" style="left:8%;  font-size:34px; animation-duration:11s; animation-delay:0s;">?</span>
-<span class="float-q" style="left:22%; font-size:22px; animation-duration:14s; animation-delay:2s;">?</span>
-<span class="float-q" style="left:48%; font-size:40px; animation-duration:12s; animation-delay:1s;">?</span>
-<span class="float-q" style="left:70%; font-size:26px; animation-duration:15s; animation-delay:3s;">?</span>
-<span class="float-q" style="left:86%; font-size:32px; animation-duration:13s; animation-delay:.5s;">?</span>
-<span class="float-q" style="left:60%; font-size:18px; animation-duration:16s; animation-delay:4s;">?</span>
-
-<!-- 第一页：封面 -->
-<section id="introScreen" class="screen intro-screen">
-  <div class="intro-card">
-    <div class="bowl-wrap">
-      <div class="steam"><span></span><span></span><span></span><span></span></div>
-      <div class="bowl"></div>
+<section id="gender" class="screen home">
+  <div class="panel">
+    <h2>选择你的性别</h2>
+    <div class="choices">
+      <div class="choice" onclick="chooseGender(this,'男生')">👦 男生</div>
+      <div class="choice" onclick="chooseGender(this,'女生')">👧 女生</div>
+      <div class="choice" onclick="chooseGender(this,'保密')">🌟 保密</div>
     </div>
-    <span class="intro-tag">HORROR MYSTERY · 情境猜谜</span>
-    <h1 class="intro-title">海龟汤</h1>
-    <p class="intro-desc">
-      一碗汤，一个谜。<br>
-      汤面之下，藏着你不敢深究的<em>真相</em>。<br>
-      凭几句提问，拼出完整的故事——你，敢喝这碗汤吗？
-    </p>
-    <button class="start-btn" onclick="goStages()">进入汤局</button>
-    <div class="intro-hint">支持单人推理 · 封闭式提问（是 / 不是 / 无关）</div>
+    <button onclick="confirmGender()">确定</button>
   </div>
 </section>
 
-<!-- 第二页：关卡选择 -->
-<section id="stageScreen" class="screen stage-screen" style="display:none">
-  <button class="pill-btn" onclick="backToIntro()">← 返回封面</button>
-  <div class="screen-head">
-    <h2>选择关卡</h2>
-    <p>每一关都是一个独立的谜案，揭开汤面，窥见汤底</p>
-  </div>
-  <div class="stage-grid" id="stageGrid"></div>
-</section>
-
-<!-- 第三页：推理页 -->
-<section id="gameScreen" class="screen" style="display:none">
-  <div class="page-title">海龟汤 · 提问推理</div>
-  <div class="layout">
-    <div class="phone">
-      <div class="soup-header">
-        <div class="soup-top-row">
-          <span class="soup-tag" id="stageTag">汤面 · 悬疑</span>
-          <div class="header-actions">
-            <button class="ghost-btn" onclick="requestLeave()">← 关卡</button>
-            <button class="ghost-btn hint" onclick="useHint()">💡 提示</button>
-            <button class="ghost-btn" onclick="openGuess()">提交推理</button>
-            <button class="ghost-btn danger" onclick="openConfirm()">放弃揭晓</button>
-          </div>
-        </div>
-        <div class="soup-title" id="stageTitle">半根火柴</div>
-        <div class="soup-desc" id="stageDesc"></div>
-        <div class="progress-wrap">
-          <div class="progress-text">
-            <span>提问进度</span>
-            <span id="countText">0 / 15</span>
-          </div>
-          <div class="dots" id="dots"></div>
-        </div>
-      </div>
-
-      <div class="chat-area" id="chatArea">
-        <div class="msg system"><div class="bubble">游戏开始，请提出封闭式问题（是 / 不是 / 无关）</div></div>
-        <div class="msg host"><div class="bubble">主持人：可以开始提问了。</div></div>
-      </div>
-
-      <div class="input-wrap">
-        <div class="quick-bar">
-          <span class="quick-chip" onclick="quickSend(this)">和热气球有关吗？</span>
-          <span class="quick-chip" onclick="quickSend(this)">是抽签决定的吗？</span>
-          <span class="quick-chip" onclick="quickSend(this)">他是坠落而死的吗？</span>
-          <span class="quick-chip" onclick="quickSend(this)">行李是扔下减重的吗？</span>
-        </div>
-        <div class="input-row">
-          <textarea id="questionInput" placeholder="输入你的封闭式提问…（Enter 发送）"></textarea>
-          <button class="send-btn" onclick="sendQuestion()">➤</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="side">
-      <h2>线索板</h2>
-      <div class="side-sub">「是」钉为确认线索，「不是」归入排除项，便于复盘</div>
-      <div class="clue-list" id="clueList">
-        <div class="clue-empty">已确认的线索会钉在这里<br>像侦探一样把真相拼出来</div>
-      </div>
-    </div>
+<section id="island" class="screen home">
+  <h2>请选择你想去的岛屿</h2>
+  <div class="islands">
+    <div class="island" onclick="enterGame()"><span>🌈</span>快乐岛</div>
+    <div class="island locked" onclick="notify('这个岛屿敬请期待！')"><span>🔒</span>敬请期待</div>
   </div>
 </section>
 
-<!-- 提交推理弹窗 -->
-<div class="modal-mask" id="guessModal">
-  <div class="modal">
-    <h3>提交你的推理</h3>
-    <p>说说你推断出的真相（人物、起因、经过），主持人会判断是否接近汤底。</p>
-    <textarea id="guessInput" placeholder="例如：他们乘热气球遇险，抽签决定谁跳下去，他抽到了短火柴坠落身亡……"></textarea>
-    <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal('guessModal')">再想想</button>
-      <button class="btn-primary" onclick="submitGuess()">提交判定</button>
-    </div>
+<div id="game">
+  <canvas id="scene"></canvas>
+  <div class="hud">
+    <div>🪙 金币：<span id="coins">100</span></div>
+    <button onclick="buyCoins()">＋ 购买金币</button>
+    <button onclick="togglePets()">🐾 我的宠物</button>
+    <button onclick="backToIslands()">退出</button>
   </div>
-</div>
-
-<!-- 放弃揭晓确认弹窗 -->
-<div class="modal-mask" id="confirmModal">
-  <div class="modal">
-    <h3>放弃推理，直接看汤底？</h3>
-    <p>揭晓后本局结束，将无法再享受推理过程。确定要放弃吗？</p>
-    <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal('confirmModal')">继续推理</button>
-      <button class="btn-ok" onclick="confirmReveal()">确认放弃</button>
-    </div>
-  </div>
-</div>
-
-<!-- 离开本局确认弹窗 -->
-<div class="modal-mask" id="leaveModal">
-  <div class="modal">
-    <h3>离开本局？</h3>
-    <p>现在返回关卡，本局的提问和线索都会被清空。确定要离开吗？</p>
-    <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal('leaveModal')">继续推理</button>
-      <button class="btn-ok" onclick="doLeave()">离开本局</button>
-    </div>
-  </div>
-</div>
-
-<!-- 结果弹窗 -->
-<div class="modal-mask" id="resultModal">
-  <div class="modal">
-    <h3 id="resultTitle">结果</h3>
-    <p id="resultText"></p>
-    <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeModal('resultModal'); backToStage()">返回关卡</button>
-      <button class="btn-primary" onclick="closeModal('resultModal'); restartStage()">再来一局</button>
+  <div id="message"></div>
+  <div id="petbook">🐾 宠物收藏<br><span id="petlist">暂时没有宠物</span></div>
+  <div class="controls">
+    <div class="joystick" id="joystick"><div class="knob" id="knob"></div></div>
+    <div class="actions">
+      <button id="capture">🔴 精灵球</button>
+      <button id="jump">⬆ 跳跃</button>
     </div>
   </div>
 </div>
 
 <script>
-  /* ==================== 关卡数据 ==================== */
-  /* 难度三档：easy 简单 ★☆☆ / medium 中等 ★★☆ / hard 困难（地狱级）★★★ */
-  const DIFFS = {
-    easy:   { label: '简单',   stars: 1, cls: 'diff-easy' },
-    medium: { label: '中等',   stars: 2, cls: 'diff-medium' },
-    hard:   { label: '困难 · 地狱', stars: 3, cls: 'diff-hard' }
-  };
+let gender="";
+let coins=100;
+let pets=[];
+let selected=null;
+let joyX=0,joyY=0;
+let jumping=0;
+let player={x:0,z:0};
+let scene,camera,renderer,character;
+let animals=[];
+let THREE;
+let animationStarted=false;
 
-  const STAGES = [
-    {
-      id: 1, no: "第一关", title: "半根火柴", diff: 'easy',
-      desc: "沙漠里，男人头朝下倒地，手里攥着半根火柴，行李散落一地……",
-      locked: false, tag: "汤面 · 简单",
-      soupDesc: "沙漠中，一个男人头朝下死在地上，身边散落着行李，手里紧紧攥着半根烧过的火柴。这到底是怎么回事？",
-      answer: "汤底：男人和朋友乘热气球穿越沙漠，热气球漏气开始下坠，行李都扔下去减重仍不够，只好用火柴抽签决定谁跳下去。他抽到了那半根最短的火柴，被推下热气球，坠地身亡；散落的行李是之前为减重扔下的。",
-      // 通关判定用的核心线索词（本地演示；接 AI 后替换为 AI 判定）
-      keyClues: ['热气球', '气球', '火柴', '抽签', '坠', '摔', '扔', '行李', '最短'],
-      // 不剧透的方向提示，按顺序给出
-      hints: [
-        "想想他们原本靠什么升空，后来又为什么会下坠。",
-        "半根火柴不是用来点火的，而是用来做某种选择。"
-      ]
-    },
-    { id: 2, no: "第二关", title: "待定谜案", diff: 'medium', desc: "新的汤面正在熬制中，敬请期待。", locked: true },
-    { id: 3, no: "第三关", title: "待定谜案", diff: 'hard',   desc: "新的汤面正在熬制中，敬请期待。", locked: true }
-  ];
-
-  /* 本地关键词规则（演示用，尚未接 AI） */
-  const RULES = [
-    { keys: ['热气球', '气球', '火柴', '抽签', '签', '最短'], ans: 'yes', text: '是' },
-    { keys: ['坠', '摔', '掉', '扔', '行李', '超重', '下坠', '推下去', '落下'], ans: 'yes', text: '是' },
-    { keys: ['谋杀', '故意', '仇家', '仇杀', '同伙', '藏'],   ans: 'no',  text: '不是' },
-    { keys: ['天气', '下雨', '年龄', '职业', '心情', '晚上', '温度'], ans: 'irrelevant', text: '无关' }
-  ];
-
-  /* ==================== 元素 ==================== */
-  const chatArea = document.getElementById('chatArea');
-  const input = document.getElementById('questionInput');
-  const countText = document.getElementById('countText');
-  const dots = document.getElementById('dots');
-  const clueList = document.getElementById('clueList');
-
-  let currentStage = null;
-  let askedSet = new Set();
-  let yesClues = [];
-  let noClues = [];
-  let hintsUsed = 0;
-  let urged = false;
-  let count = 0;
-  let solved = false;
-  const target = 15;
-
-  /* ==================== 音效（Web Audio 合成） ==================== */
-  let audioCtx = null;
-  let ambientOn = false;
-  let ambientNodes = null;
-
-  function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+function chooseGender(el,value){
+ document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
+ el.classList.add("selected");gender=value;
+}
+function confirmGender(){
+ if(!gender){notify("请先选择一个选项！");return}
+ showScreen("island");
+}
+function notify(msg){
+ const box=document.getElementById("message");
+ box.textContent=msg;box.style.display="block";
+ clearTimeout(window.msgTimer);
+ window.msgTimer=setTimeout(()=>box.style.display="none",2200);
+}
+function buyCoins(){
+ coins+=100;
+ document.getElementById("coins").textContent=coins;
+ notify("获得100枚金币！（演示功能）");
+}
+function togglePets(){
+ const p=document.getElementById("petbook");
+ p.style.display=p.style.display==="block"?"none":"block";
+}
+function updatePets(){
+ document.getElementById("petlist").innerHTML=
+ pets.length?pets.map(p=>"• "+p).join("<br>"):"暂时没有宠物";
+}
+function enterGame(){
+ document.getElementById("game").style.display="block";
+ showScreen("home");
+ if(!renderer)init3D();
+}
+function backToIslands(){
+ document.getElementById("game").style.display="none";
+ showScreen("island");
+}
+function makeMaterial(color){return new THREE.MeshStandardMaterial({color});}
+function addBox(parent,x,y,z,sx,sy,sz,color){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),makeMaterial(color));
+ m.position.set(x,y,z);parent.add(m);return m;
+}
+function addTree(x,z){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.23,1.4,8),makeMaterial(0x8b5735));
+ trunk.position.set(x,.7,z);scene.add(trunk);
+ const top=new THREE.Mesh(new THREE.SphereGeometry(.9,12,10),makeMaterial(0x36aa69));
+ top.position.set(x,1.8,z);scene.add(top);
+}
+function addPet(x,z,type,color){
+ const group=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),makeMaterial(color));
+ body.scale.set(1.15,.8,.8);body.position.y=.55;group.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),makeMaterial(color));
+ head.position.set(0,.95,.22);group.add(head);
+ const eyeMat=makeMaterial(0x222222);
+ [-.12,.12].forEach(a=>{
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eyeMat);
+  eye.position.set(a,1,.48);group.add(eye);
+ });
+ if(type==="小马"){
+  const mane=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),makeMaterial(0x633c25));
+  mane.position.set(0,1.17,.15);group.add(mane);
+ }
+ if(type==="小羊"){
+  for(let i=0;i<5;i++){
+   const wool=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),makeMaterial(0xffffff));
+   wool.position.set((i-2)*.16,.78,-.12);group.add(wool);
   }
-  function tone(freq, dur, type = 'sine', vol = .08, delay = 0) {
-    const ctx = ensureAudio(); if (!ctx) return;
-    const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(0, ctx.currentTime + delay);
-    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + delay + .02);
-    g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + dur);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur + .05);
-  }
-  const sfxClick = () => tone(220, .08, 'square', .05);
-  const sfxYes   = () => { tone(440, .12, 'sine', .07); tone(660, .16, 'sine', .06, .08); };
-  const sfxNo    = () => tone(160, .18, 'sawtooth', .05);
-  const sfxReveal= () => { tone(120, .4, 'sine', .08); tone(90, .5, 'sine', .07, .15); };
-
-  function toggleAmbient() {
-    const ctx = ensureAudio(); if (!ctx) return;
-    ambientOn = !ambientOn;
-    if (ambientOn) {
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = 55;
-      g.gain.value = .035;
-      o.connect(g); g.connect(ctx.destination); o.start();
-      ambientNodes = { o, g };
-      document.getElementById('audioFab').textContent = '🔊';
-    } else {
-      if (ambientNodes) { try { ambientNodes.o.stop(); } catch(e){} ambientNodes.g.disconnect(); }
-      ambientNodes = null;
-      document.getElementById('audioFab').textContent = '🔇';
-    }
-  }
-
-  /* ==================== 视图切换 ==================== */
-  const SCREEN_DISPLAY = { introScreen: 'flex', stageScreen: 'block', gameScreen: 'block' };
-  function showScreen(id) {
-    ['introScreen', 'stageScreen', 'gameScreen'].forEach(s => {
-      document.getElementById(s).style.display = s === id ? SCREEN_DISPLAY[s] : 'none';
-    });
-    window.scrollTo(0, 0);
-  }
-  function goStages() { sfxClick(); showScreen('stageScreen'); }
-  function backToIntro() { sfxClick(); showScreen('introScreen'); }
-  function backToStage() { sfxClick(); showScreen('stageScreen'); }
-
-  /* ==================== 关卡渲染 ==================== */
-  function starsHtml(n) {
-    return '★'.repeat(n) + '☆'.repeat(3 - n);
-  }
-
-  function renderStages() {
-    document.getElementById('stageGrid').innerHTML = STAGES.map(s => {
-      const d = DIFFS[s.diff] || DIFFS.medium;
-      return '<div class="stage-card' + (s.locked ? ' locked' : '') + '">' +
-        (s.locked ? '<span class="lock-icon">🔒</span>' : '') +
-        '<div class="stage-no">' + s.no + '</div>' +
-        '<div class="stage-title">' + s.title + '</div>' +
-        '<div class="stage-meta">难度 <span class="diff ' + d.cls + '">' + starsHtml(d.stars) + ' ' + d.label + '</span></div>' +
-        '<div class="stage-desc">' + s.desc + '</div>' +
-        (s.locked
-          ? '<button class="stage-btn lock" disabled>敬请期待</button>'
-          : '<button class="stage-btn unlock" onclick="enterStage(' + s.id + ')">开始推理</button>') +
-      '</div>';
-    }).join('');
-  }
-
-  function enterStage(id) {
-    const stage = STAGES.find(s => s.id === id);
-    if (!stage || stage.locked) return;
-    currentStage = stage; sfxClick();
-    document.getElementById('stageTag').textContent = stage.tag;
-    document.getElementById('stageTitle').textContent = stage.title;
-    document.getElementById('stageDesc').textContent = stage.soupDesc;
-    resetGame();
-    showScreen('gameScreen');
-  }
-
-  function resetGame() {
-    askedSet = new Set();
-    yesClues = [];
-    noClues = [];
-    hintsUsed = 0;
-    urged = false;
-    count = 0;
-    solved = false;
-    countText.textContent = '0 / ' + target;
-    chatArea.innerHTML =
-      '<div class="msg system"><div class="bubble">游戏开始，请提出封闭式问题（是 / 不是 / 无关）</div></div>' +
-      '<div class="msg host"><div class="bubble">主持人：可以开始提问了。</div></div>';
-    renderDots();
-    renderClues();
-  }
-
-  function restartStage() {
-    resetGame();
-    showScreen('gameScreen');
-  }
-
-  /* ==================== 聊天与规则 ==================== */
-  function answerByRule(question) {
-    for (const rule of RULES) {
-      if (rule.keys.some(k => question.includes(k))) return { type: rule.ans, text: rule.text };
-    }
-    return { type: 'irrelevant', text: '无关' };
-  }
-
-  function addMsg(text, type) {
-    const div = document.createElement('div');
-    div.className = 'msg ' + type;
-    div.innerHTML = '<div class="bubble"></div>';
-    div.querySelector('.bubble').textContent = text;
-    chatArea.appendChild(div);
-    chatArea.scrollTop = chatArea.scrollHeight;
-    return div;
-  }
-
-  function showTyping() {
-    const div = document.createElement('div');
-    div.className = 'msg host';
-    div.innerHTML = '<div class="bubble"><span class="typing-dots"><span></span><span></span><span></span></span></div>';
-    chatArea.appendChild(div);
-    chatArea.scrollTop = chatArea.scrollHeight;
-    return div;
-  }
-
-  function replaceTypingWithAnswer(typingNode, ans) {
-    typingNode.innerHTML = '<div class="bubble"><span class="ans-tag ans-' + ans.type + '">' + ans.text + '</span></div>';
-    chatArea.scrollTop = chatArea.scrollHeight;
-  }
-
-  function renderDots() {
-    let html = '';
-    for (let i = 0; i < target; i++) {
-      let cls = 'dot';
-      if (count >= target) cls += ' full';
-      else if (i < count) cls += ' on';
-      html += '<span class="' + cls + '"></span>';
-    }
-    dots.innerHTML = html;
-  }
-
-  function updateProgress() {
-    count++;
-    countText.textContent = count + ' / ' + target;
-    renderDots();
-    if (count >= target && !urged) {
-      urged = true;
-      setTimeout(() => addMsg('线索问得差不多了，可以点「提交推理」说出你的猜想。', 'system'), 800);
-    }
-  }
-
-  function renderClues() {
-    if (yesClues.length === 0 && noClues.length === 0) {
-      clueList.innerHTML = '<div class="clue-empty">已确认的线索会钉在这里<br>像侦探一样把真相拼出来</div>';
-      return;
-    }
-    let html = '';
-    if (yesClues.length) {
-      html += '<div class="clue-group"><div class="clue-group-title">✓ 已确认线索</div>';
-      yesClues.forEach(c => { html += '<div class="clue-item"><span class="clue-tag">是</span>Q：' + escapeHtml(c) + '</div>'; });
-      html += '</div>';
-    }
-    if (noClues.length) {
-      html += '<div class="clue-group"><div class="clue-group-title">✗ 已排除</div>';
-      noClues.forEach(c => { html += '<div class="clue-item no"><span class="clue-tag">不是</span>Q：' + escapeHtml(c) + '</div>'; });
-      html += '</div>';
-    }
-    clueList.innerHTML = html;
-    clueList.scrollTop = clueList.scrollHeight;
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, s => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[s]));
-  }
-
-  function sendQuestion() {
-    const text = input.value.trim();
-    if (!text) return;
-    if (askedSet.has(text)) {
-      addMsg('这个问题已经问过啦，换一个吧', 'system');
-      input.value = ''; return;
-    }
-    askedSet.add(text);
-    addMsg(text, 'player');
-    input.value = '';
-    updateProgress();
-
-    const typingNode = showTyping();
-    const ans = answerByRule(text);
-    if (ans.type === 'yes') yesClues.push(text);
-    else if (ans.type === 'no') noClues.push(text);
-    renderClues();
-
-    setTimeout(() => {
-      replaceTypingWithAnswer(typingNode, ans);
-      if (ans.type === 'yes') sfxYes(); else if (ans.type === 'no') sfxNo();
-    }, 700);
-  }
-
-  function quickSend(el) { input.value = el.textContent; sendQuestion(); }
-
-  function useHint() {
-    const hints = (currentStage && currentStage.hints) || [];
-    if (hintsUsed >= hints.length) {
-      addMsg('提示已经用完了，再试试提问或提交推理吧。', 'system');
-      return;
-    }
-    sfxClick();
-    addMsg('💡 提示：' + hints[hintsUsed++], 'host');
-  }
-
-  function requestLeave() { sfxClick(); document.getElementById('leaveModal').style.display = 'flex'; }
-  function doLeave() { closeModal('leaveModal'); showScreen('stageScreen'); }
-
-  /* ==================== 通关 / 揭晓 ==================== */
-  function openGuess() { sfxClick(); document.getElementById('guessInput').value = ''; document.getElementById('guessModal').style.display = 'flex'; }
-  function openConfirm() { sfxClick(); document.getElementById('confirmModal').style.display = 'flex'; }
-  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
-  function judgeGuess(text) {
-    const keys = currentStage.keyClues || [];
-    const hit = keys.filter(k => text.includes(k));
-    return hit.length >= 2;
-  }
-
-  function submitGuess() {
-    const text = document.getElementById('guessInput').value.trim();
-    if (!text) { alert('先写下你的推理再提交'); return; }
-    closeModal('guessModal');
-
-    if (judgeGuess(text)) {
-      solved = true;
-      showCurtain(() => {
-        sfxReveal();
-        document.getElementById('resultTitle').textContent = '🎉 推理成功';
-        document.getElementById('resultText').innerHTML = '你逼近了真相！<br><br>' + escapeHtml(currentStage.answer);
-        document.getElementById('resultModal').style.display = 'flex';
-      });
-    } else {
-      addMsg('你的推理还不够接近真相，继续提问追问吧。', 'system');
-      sfxNo();
-    }
-  }
-
-  function confirmReveal() {
-    closeModal('confirmModal');
-    showCurtain(() => {
-      sfxReveal();
-      document.getElementById('resultTitle').textContent = '汤底揭晓';
-      document.getElementById('resultText').textContent = currentStage.answer;
-      document.getElementById('resultModal').style.display = 'flex';
-    });
-  }
-
-  function showCurtain(cb) {
-    const c = document.getElementById('curtain');
-    c.classList.add('show');
-    setTimeout(() => { cb && cb(); }, 400);
-    setTimeout(() => c.classList.remove('show'), 900);
-  }
-
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQuestion(); }
-  });
-
-  renderStages();
+ }
+ group.position.set(x,0,z);scene.add(group);
+ animals.push({group,type,x,z});
+}
+function init3D(){
+ THREE=window.THREE;
+ if(!THREE){loadThree();return}
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x9cddff);
+ scene.fog=new THREE.Fog(0x9cddff,18,55);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,100);
+ renderer=new THREE.WebGLRenderer({canvas:document.getElementById("scene"),antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(innerWidth,innerHeight);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6a9a65,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2);
+ sun.position.set(5,12,8);scene.add(sun);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),makeMaterial(0x72cf79));
+ ground.rotation.x=-Math.PI/2;ground.position.y=-.05;scene.add(ground);
+ // 小路
+ const path=new THREE.Mesh(new THREE.PlaneGeometry(5,70),makeMaterial(0xe9d39c));
+ path.rotation.x=-Math.PI/2;path.position.set(0,.01,-5);scene.add(path);
+ // 家园
+ addBox(scene,-5,1,-7,3.5,2.5,3,0xffd27a);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(2.8,1.8,4),makeMaterial(0xd96b59));
+ roof.position.set(-5,3.1,-7);roof.rotation.y=Math.PI/4;scene.add(roof);
+ addBox(scene,-5,0.8,-5.47,.8,1.6,.1,0x8b583e);
+ // 森林
+ for(let i=0;i<30;i++){
+  let x=(Math.random()-.5)*34,z=-Math.random()*35;
+  if(Math.abs(x)<3) x+=5;
+  addTree(x,z);
+ }
+ // 玩家
+ character=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,4,8),makeMaterial(0x428ce8));
+ body.position.y=.85;character.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,16),makeMaterial(0xffd0a0));
+ head.position.y=1.55;character.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8),makeMaterial(0x49352b));
+ hair.scale.y=.5;hair.position.y=1.8;character.add(hair);
+ scene.add(character);
+ character.position.set(0,0,3);
+ player={x:0,z:3};
+ addPet(3,-2,"小猫咪",0xf4a9b7);
+ addPet(-3,-5,"小狗",0xc58b55);
+ addPet(5,-9,"小马",0x9a6b45);
+ addPet(-5,-12,"小羊",0xf1f1e8);
+ camera.position.set(0,5,9);
+ camera.lookAt(0,1,0);
+ if(!animationStarted){animationStarted=true;animate()}
+}
+function loadThree(){
+ const s=document.createElement("script");
+ s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+ s.onload=()=>{THREE=window.THREE;init3D()};
+ s.onerror=()=>notify("3D资源加载失败，请检查网络。");
+ document.head.appendChild(s);
+}
+function animate(){
+ requestAnimationFrame(animate);
+ if(!renderer)return;
+ player.x+=joyX*.09;
+ player.z+=joyY*.09;
+ player.x=Math.max(-14,Math.min(14,player.x));
+ player.z=Math.max(-22,Math.min(10,player.z));
+ character.position.x=player.x;
+ character.position.z=player.z;
+ if(jumping>0){
+  character.position.y=Math.sin(jumping/18*Math.PI)*1.5;
+  jumping--;
+ }else character.position.y=0;
+ camera.position.x+=(player.x-camera.position.x)*.08;
+ camera.position.z+=(player.z+8-camera.position.z)*.08;
+ camera.lookAt(player.x,1,player.z-3);
+ animals.forEach(a=>{
+  a.group.rotation.y+=.003;
+ });
+ renderer.render(scene,camera);
+}
+document.getElementById("jump").addEventListener("click",()=>{
+ if(jumping===0)jumping=18;
+});
+document.getElementById("capture").addEventListener("click",()=>{
+ if(!scene)return;
+ let nearest=null,dist=Infinity;
+ animals.forEach(a=>{
+  let d=Math.hypot(a.x-player.x,a.z-player.z);
+  if(d<dist){dist=d;nearest=a}
+ });
+ if(!nearest||dist>3.5){notify("靠近宠物后才能使用精灵球哦！");return}
+ if(pets.includes(nearest.type)){notify("你已经拥有这只宠物啦！");return}
+ if(coins<10){notify("金币不足！");return}
+ coins-=10;
+ document.getElementById("coins").textContent=coins;
+ pets.push(nearest.type);
+ scene.remove(nearest.group);
+ animals=animals.filter(a=>a!==nearest);
+ updatePets();
+ notify("捕捉成功！获得："+nearest.type+"！");
+});
+const joystick=document.getElementById("joystick");
+const knob=document.getElementById("knob");
+let activePointer=null;
+function moveJoy(e){
+ const r=joystick.getBoundingClientRect();
+ let dx=e.clientX-(r.left+r.width/2);
+ let dy=e.clientY-(r.top+r.height/2);
+ const max=36,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max}
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
+ joyX=dx/max;joyY=dy/max;
+}
+joystick.addEventListener("pointerdown",e=>{
+ activePointer=e.pointerId;joystick.setPointerCapture(e.pointerId);moveJoy(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===activePointer)moveJoy(e);
+});
+function stopJoy(){
+ activePointer=null;joyX=0;joyY=0;knob.style.transform="translate(0,0)";
+}
+joystick.addEventListener("pointerup",stopJoy);
+joystick.addEventListener("pointercancel",stopJoy);
+window.addEventListener("resize",()=>{
+ if(camera&&renderer){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ }
+});
 </script>
-
+<script>
+if(!window.THREE){
+ const s=document.createElement("script");
+ s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+ s.onload=()=>{window.THREE=THREE;};
+ document.head.appendChild(s);
+}
+</script>
 </body>
 </html>
-
